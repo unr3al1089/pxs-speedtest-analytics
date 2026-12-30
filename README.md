@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/pxs-speedtest-infographic.png" alt="pXs-Speedtest dashboard infographic" width="100%">
+  <img src="docs/pxs-speedtest-infographic.png" alt="pXs-Speedtest Analytics displays throughput, latency, bufferbloat, Autorate and performance from local v3 exports" width="100%">
 </p>
 
 <h1 align="center">pXs-Speedtest Analytics</h1>
