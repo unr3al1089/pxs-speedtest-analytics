@@ -31,12 +31,14 @@ function checkFiles(files, read, source) {
     }
 }
 
-const files = git('ls-tree', '-rz', '--name-only', 'HEAD').toString().split('\0');
-checkFiles(files, file => git('show', 'HEAD:' + file), 'Commit');
+const revision = git('rev-parse', '--verify', 'HEAD^{commit}').toString().trim();
+const readCommitted = file => git('show', revision + ':' + file);
+const files = git('ls-tree', '-rz', '--name-only', revision).toString().split('\0');
+checkFiles(files, readCommitted, 'Commit');
 for (const file of files) {
-    if (file.endsWith('.js')) execFileSync(process.execPath, ['--check', file], {stdio:'inherit'});
+    if (file.endsWith('.js')) new vm.Script(readCommitted(file).toString('utf8'), {filename:file});
     if (file.endsWith('.html')) {
-        const html = fs.readFileSync(file, 'utf8');
+        const html = readCommitted(file).toString('utf8');
         for (const match of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)) {
             new vm.Script(match[1], {filename:file});
         }
@@ -45,7 +47,7 @@ for (const file of files) {
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'analytics-'));
 try {
     const zip = path.join(tmp, 'dashboard.zip');
-    git('archive', '--format=zip', '--output=' + zip, 'HEAD');
+    git('archive', '--format=zip', '--output=' + zip, revision);
     const entries = execFileSync('unzip', ['-Z1', zip], {encoding:'utf8'}).split('\n');
     checkFiles(entries, file => execFileSync('unzip', ['-p', zip, file], options), 'Archive');
 } finally {

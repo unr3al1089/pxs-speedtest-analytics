@@ -27,3 +27,5 @@ jobs:
         run: node tests/bufferbloat.test.js
       - name: Check standalone navigation
         run: node tests/navigation.test.js
+      - name: Verify release checks ignore uncommitted edits
+        run: sh tests/release-snapshot.test.sh
