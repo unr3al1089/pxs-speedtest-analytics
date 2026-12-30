@@ -37,7 +37,11 @@ The dashboard reads exports from [pXs-Speedtest v3](https://github.com/unr3al108
 2. Configure the measurement tool to export CSV or JSONL history into the adjacent `data/` directory. On OpenWrt the usual path is `/www/speed-results/data/`. Enable performance exports for per-core CPU and ping traces.
 3. Open `/speed-results/`. Select a measurement for details or choose **Bufferbloat** to compare runs. Bookmark `?source=bufferbloat` to open that view directly.
 
-You can use the dashboard without QoSmate. Unrecorded states appear as Unknown.
+### Acknowledgments
+
+I originally built [pXs-Speedtest v3](https://github.com/unr3al1089/pxs-speedtest-v3) to tune [QoSmate](https://github.com/hudra0/qosmate) on OpenWrt x86_64 routers. Analytics grew out of a question I kept asking after each change. How did that rule or rate limit affect throughput and latency under load?
+
+Thank you to **hudra0** and the QoSmate contributors for inspiring this work. Analytics runs independently of QoSmate. When the measurement engine records QoS and Autorate settings, you can compare them across runs. Missing state appears as **Unknown**.
 
 ## Analytics
 
