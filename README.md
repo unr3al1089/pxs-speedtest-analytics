@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/pxs-speedtest-infographic.png" alt="pXs-Speedtest dashboard infographic" width="100%">
+  <img src="docs/pxs-speedtest-infographic.png" alt="pXs-Speedtest Analytics displays throughput, latency, bufferbloat, Autorate and performance from local v3 exports" width="100%">
 </p>
 
-<h1 align="center">pXs-Network | Speedtest Dashboard</h1>
+<h1 align="center">pXs-Speedtest Analytics</h1>
 
 <p align="center">
   <strong>Silence the Spike. Own the Edge.</strong><br>
@@ -14,6 +14,11 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/unr3al1089/pxs-speedtest-analytics/actions/workflows/ci.yml"><img src="https://github.com/unr3al1089/pxs-speedtest-analytics/actions/workflows/ci.yml/badge.svg?branch=main" alt="Analytics CI"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/unr3al1089/pxs-speedtest-v3">pXs-Speedtest v3 CLI</a> ·
   <a href="#analytics">Analytics</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="#data-contracts">Data contracts</a> ·
@@ -32,7 +37,11 @@ The dashboard reads exports from [pXs-Speedtest v3](https://github.com/unr3al108
 2. Configure the measurement tool to export CSV or JSONL history into the adjacent `data/` directory. On OpenWrt the usual path is `/www/speed-results/data/`. Enable performance exports for per-core CPU and ping traces.
 3. Open `/speed-results/`. Select a measurement for details or choose **Bufferbloat** to compare runs. Bookmark `?source=bufferbloat` to open that view directly.
 
-You can use the dashboard without QoSmate. Unrecorded states appear as Unknown.
+### Acknowledgments
+
+I originally built [pXs-Speedtest v3](https://github.com/unr3al1089/pxs-speedtest-v3) to tune [QoSmate](https://github.com/hudra0/qosmate) on OpenWrt x86_64 routers. Analytics grew out of a question I kept asking after each change. How did that rule or rate limit affect throughput and latency under load?
+
+Thank you to **hudra0** and the QoSmate contributors for inspiring this work. Analytics runs independently of QoSmate. When the measurement engine records QoS and Autorate settings, you can compare them across runs. Missing state appears as **Unknown**.
 
 ## Analytics
 
@@ -134,6 +143,8 @@ Measurement exports can reveal network endpoints, timestamps, configuration and 
 
 ## Validation
 
+GitHub Actions runs on pull requests to `main`, pushes to `main` and manual runs. The release check uses Node.js 24, Git and `unzip` to check JavaScript syntax, required assets and the contents of both `HEAD` and its ZIP archive. Only the header-only CSV and empty performance placeholder belong in the tracked data directory. Check your staged files before pushing because CI runs after upload.
+
 Bufferbloat pairs each successful loaded phase with a unique preceding idle phase from the same run and a matching target in the same slot. Ambiguous baselines are excluded. The date filter uses the local date of the loaded phase. Comparisons average the available signed deltas and show the number of observations.
 
 | Validation area | Expected checks |
@@ -152,11 +163,12 @@ Coordinate export changes with the [pXs-Speedtest v3 measurement engine](https:/
 
 ### Release checklist
 
-- [ ] Run both regression suites from the repository root.
+- [ ] Run all three checks from the repository root after committing locally.
 
   ```bash
   node tests/bufferbloat.test.js
   node tests/navigation.test.js
+  node tests/release.test.js
   ```
 
 - [ ] Check the dashboard in a browser using the [sample history](#local-inspection). Confirm that the dashboard handles missing optional reports.

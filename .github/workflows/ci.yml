@@ -1,0 +1,31 @@
+name: Analytics CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check JavaScript and release archive
+        run: node tests/release.test.js
+      - name: Check bufferbloat calculations
+        run: node tests/bufferbloat.test.js
+      - name: Check standalone navigation
+        run: node tests/navigation.test.js
+      - name: Verify release checks ignore uncommitted edits
+        run: sh tests/release-snapshot.test.sh
