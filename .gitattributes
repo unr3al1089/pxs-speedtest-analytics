@@ -1,0 +1,13 @@
+www/speed-results/data/** export-ignore
+www/speed-results/data/history.csv -export-ignore
+www/speed-results/data/performance -export-ignore
+www/speed-results/data/performance/.placeholder -export-ignore
+
+# Cross-platform line endings
+* text=auto
+*.js text eol=lf
+*.html text eol=lf
+*.md text eol=lf
+*.csv text eol=lf
+*.png binary
+*.webp binary

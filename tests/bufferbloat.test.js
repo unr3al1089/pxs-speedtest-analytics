@@ -1,0 +1,40 @@
+const assert=require('node:assert/strict');
+require('../www/speed-results/results-data.js');
+require('../www/speed-results/bufferbloat-data.js');
+const {analyze,summarize}=globalThis.PxsBufferbloat;
+const idle={run_id:'r1',epoch:'100',phase:'idle',status:'ok',server:'iperf3:test',primary_host:'example.test',p1_samples:'10',p1_avg_ms:'12',p1_median_ms:'11',p1_p90_ms:'15',p1_loss_pct:'0'};
+const loaded={...idle,epoch:'110',phase:'concurrent',autorate_state:'on',p1_avg_ms:'10',p1_median_ms:'15',p1_p90_ms:'25',p1_loss_pct:'5'};
+const a=analyze([idle,loaded,loaded]);
+assert.equal(a.pairs.length,1);
+assert.deepEqual(a.pairs[0].values,{avg_ms:-2,median_ms:4,p90_ms:10});
+assert.equal(a.pairs[0].loadedLoss,5);
+assert.deepEqual(summarize(a.pairs,'avg_ms'),{count:1,mean:-2});
+assert.equal(analyze([loaded]).unpaired,1);
+assert.equal(analyze([idle,{...loaded,primary_host:'different.test'}]).pairs.length,0);
+assert.equal(analyze([idle,{...loaded,p1_samples:'0'}]).pairs[0].values.avg_ms,null);
+assert.equal(analyze([idle,{...loaded,p1_avg_ms:''}]).pairs[0].values.avg_ms,null);
+assert.equal(analyze([idle,{...loaded,status:'failed'}]).pairs.length,0);
+assert.equal(analyze([idle,{...idle,epoch:'101'},loaded]).unpaired,1);
+assert.equal(analyze([{...idle,epoch:'120'},loaded]).unpaired,1);
+assert.equal(analyze([idle,loaded,{...loaded,phase:'upload'}]).pairs.length,2);
+assert.deepEqual(summarize([],'avg_ms'),{count:0,mean:null});
+assert.equal(analyze([idle,{...loaded,autorate_state:''}]).pairs[0].autorate,'unknown');
+
+const {targetSlots}=globalThis.PxsResults;
+assert.deepEqual(targetSlots([]).map(s=>s.label),['8.8.8.8 (default)','1.1.1.1 (default)','9.9.9.9 (default)']);
+const standalone={...loaded,secondary_host:'second.test',tertiary_host:'custom.test'};
+assert.deepEqual(targetSlots([standalone,standalone]).flatMap(s=>s.hosts),['example.test','second.test','custom.test']);
+assert.equal(analyze([standalone]).pairs.length,0);
+assert.equal(targetSlots([loaded])[2].label,'Unknown');
+assert.equal(targetSlots([loaded,{...loaded,primary_host:'other.test'}])[0].label,'Multiple targets');
+
+// Independent loaded runs cannot supply one another's baseline.
+const otherRun = {...standalone, run_id: 'r2'};
+const unpaired = analyze([standalone, otherRun]);
+assert.equal(unpaired.unpaired, 2);
+assert.equal(unpaired.pairs.length, 0);
+const mixed = analyze([idle, standalone, otherRun]);
+assert.equal(mixed.unpaired, 1);
+assert.equal(mixed.pairs.length, 1);
+assert.equal(mixed.pairs[0].run_id, idle.run_id);
+console.log('Bufferbloat regression assertions passed');

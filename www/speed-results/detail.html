@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>pXs-Net | Measurement Details</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #080e1b; --pane: #111b2e; --edge: #263650;
+            --fg: #e8f3ff; --muted: #91a7c1; --cyan: #42d4f4;
+            --green: #55e4ab; --purple: #bb9eff; --amber: #ffc17a; --red: #ff7792
+        }
+        * { box-sizing: border-box }
+        body { margin: 0; background: radial-gradient(ellipse at 10% -15%, #15254b 0, transparent 46%), var(--bg); color: var(--fg); font: 14px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; min-height: 100vh }
+        a { color: var(--cyan); text-decoration: none }
+        a:hover { text-decoration: underline }
+        .shell { width: 100%; max-width: 2400px; margin: 0 auto; padding: 30px 28px 55px }
+        .topbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px }
+        .banner {
+            width: 100%;
+            margin: 8px auto 12px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: linear-gradient(110deg, #30dfff09, transparent 45%, #a572ff09);
+            box-shadow: -5px 0 22px #30dfff0a, 5px 0 22px #a572ff0a;
+        }
+
+        .banner img {
+            display: block;
+            width: 100%;
+            height: auto;
+            --edges: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent),
+                     linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+            -webkit-mask-image: var(--edges);
+            -webkit-mask-composite: source-in;
+            mask-image: var(--edges);
+            mask-composite: intersect;
+        }
+        .button { display: inline-flex; gap: 8px; align-items: center; padding: 9px 13px; border-radius: 10px; color: var(--fg); border: 1px solid var(--edge); background: var(--pane); font-weight: 650 }
+        .button:hover { text-decoration: none; background: #172b46 }
+        header { margin: 24px 0 }
+        header h1 { font-size: clamp(24px, 3vw, 34px); margin: 0 }
+        header p { color: var(--muted); margin: 6px 0 0 }
+        .status { color: var(--muted); font-size: 12px }
+        .error { color: var(--red) }
+        .panel { background: linear-gradient(160deg, rgba(21,34,56,.98), rgba(15,25,43,.97)); border: 1px solid var(--edge); box-shadow: 0 9px 30px #0208143d; border-radius: 15px; padding: 22px; min-width: 0 }
+        .panel h2 { font-size: 17px; margin: 0 0 8px }
+        .panel p { color: var(--muted); margin: 0 0 16px }
+        .layout { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; margin-top: 16px }
+        .wide { grid-column: 1 / -1 }
+        .stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-top: 16px }
+        .stat { background: var(--pane); border: 1px solid var(--edge); border-radius: 12px; padding: 16px; min-width: 0 }
+        .stat .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .07em }
+        .stat .value { font-size: clamp(18px, 2vw, 25px); font-weight: 750; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; margin-top: 5px }
+        .metadata { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-top: 15px }
+        .field { background: #121d30; padding: 12px 14px; border-radius: 10px; min-width: 0; overflow-wrap: anywhere }
+        .field .label { display: block; color: var(--muted); font-size: 11px; margin-bottom: 4px }
+        .field .value { font-variant-numeric: tabular-nums; font-weight: 600 }
+        .legend { display: flex; flex-wrap: wrap; gap: 15px; color: var(--muted); margin: 10px 0 4px; font-size: 12px }
+        .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px }
+        .chart { display: block; width: 100%; height: auto; margin-top: 10px; overflow: visible }
+        .chart .gridline { stroke: #2c405b; stroke-dasharray: 3 5 }
+        .chart .axis { fill: var(--muted); font-size: 12px }
+        .chart .bar-label { fill: var(--fg); font-size: 11px; font-weight: 700 }
+        .tablewrap { overflow-x: auto; scrollbar-color: #4c6583 #14233a }
+        table { border-collapse: collapse; width: 100%; white-space: nowrap; font-size: 12px; text-align: left }
+        th, td { padding: 11px 10px; border-bottom: 1px solid #233249 }
+        th { color: #9eb2cc; font-size: 11px; text-transform: uppercase; letter-spacing: .05em }
+        td { font-variant-numeric: tabular-nums }
+        tbody tr:hover { background: #21334b7a }
+        .run-current { background: #23436166 }
+        .good { color: var(--green) }
+        .warning { color: var(--amber) }
+        .muted { color: var(--muted) }
+        .footnote { color: var(--muted); margin-top: 20px; font-size: 12px; line-height: 1.7 }
+         .interactive { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:12px 0 }
+         .interactive label { color:var(--muted); font-size:12px }
+         .interactive select { margin-left:6px; background:#101b2e; color:var(--fg); border:1px solid #395371; border-radius:9px; padding:9px; font:inherit }
+         body.embedded .topbar, body.embedded .banner { display:none }
+         body.embedded .shell { padding:12px 4px 25px }
+         body.embedded header { margin:6px 0 14px }
+        [hidden] { display: none !important }
+        @media(min-width:1600px) {
+            .stats { grid-template-columns: repeat(6,minmax(0,1fr)) }
+            .metadata { grid-template-columns: repeat(4,minmax(0,1fr)) }
+        }
+        .wide > .chart { max-width: 1440px; margin-left: auto; margin-right: auto }
+        .autorate-config-rates th:not(:first-child), .autorate-config-rates td:not(:first-child) { text-align:right }
+        @media(max-width:900px) {
+            .stats { grid-template-columns: repeat(2,minmax(0,1fr)) }
+            .metadata { grid-template-columns: repeat(2,minmax(0,1fr)) }
+        }
+        @media(max-width:680px) {
+            .shell { padding: 16px 13px 35px }
+            .layout { grid-template-columns: 1fr }
+            .wide { grid-column: auto }
+            .panel { padding: 15px }
+            .metadata { grid-template-columns: 1fr 1fr }
+        }
+            .autorate-charts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+        .autorate-chart-panel {background:var(--pane);border:1px solid var(--edge);border-radius:12px;padding:14px;min-width:0}
+        .autorate-chart-panel h3 {font-size:14px;margin:0 0 8px}
+        .autorate-p90 {color:var(--cyan);font-weight:700}
+        #autorateStats td:not(:first-child),#autorateStatsWrap th:not(:first-child){text-align:right}
+        @media(max-width:800px){.autorate-charts{grid-template-columns:1fr}}
+    .detail-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border:1px solid var(--edge,#293a53);border-radius:12px;background:rgba(12,23,39,.8)}
+.detail-tabs button{flex:1 1 125px;padding:12px 14px;border:1px solid #344c68;border-radius:8px;background:#101d30;color:var(--fg);font:inherit;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
+.detail-tabs button[aria-pressed="true"]{color:var(--cyan);border-color:var(--cyan);background:linear-gradient(135deg,#17334a,#12263c);box-shadow:inset 0 -3px var(--cyan),0 0 12px #42d4f41a}
+.detail-tabs button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+[data-view-panel].inactive{display:none!important}
+</style>
+</head>
+<body>
+    <main class="shell">
+        <div class="topbar">
+            <a class="button" href="./index.html">&larr; Back to results</a>
+            <span class="status">pXs-Net · Local measurement history</span>
+        </div>
+        <div class="banner">
+            <img src="./pxs-speedtest-analytics.webp" alt="pXs-Speedtest Analytics" width="2400" height="400" fetchpriority="high">
+        </div>
+        <header>
+            <h1>Speedtest report</h1>
+            <p id="subtitle">Loading saved measurement…</p>
+        </header>
+        <p class="status" id="message" role="status">Reading measurement history…</p>
+        <div id="detail" hidden>
+            <div class="stats" id="summary"></div>
+            <div class="layout">
+                <section class="panel wide">
+                    <h2>Recorded test information</h2>
+                    <div class="metadata" id="metadata"></div>
+                </section>
+                <section class="panel wide" id="autorateConfigPanel" hidden>
+                    <h2>Recorded Autorate configuration</h2>
+                    <p id="autorateConfigNotice">Checking for saved configuration…</p>
+                    <div id="autorateConfigContent" hidden>
+                        <div class="metadata" id="autorateConfigFields"></div>
+                        <div class="tablewrap autorate-config-rates" style="margin-top:16px">
+                            <table><thead><tr><th>Direction</th><th>Configured rate</th><th>Base rate</th><th>Minimum rate</th><th>Maximum rate</th></tr></thead>
+                            <tbody id="autorateConfigRates"></tbody></table>
+                        </div>
+                    </div>
+                </section>
+                <nav class="detail-tabs wide" id="detailSwitch" aria-label="Measurement sections">
+<button type="button" data-view="overview" aria-pressed="true">Overview</button>
+<button type="button" data-view="buffer" aria-pressed="false">Bufferbloat</button>
+<button type="button" data-view="trace" aria-pressed="false">Ping trace</button>
+<button type="button" data-view="cpu" aria-pressed="false">CPU performance</button>
+<button type="button" data-view="autorate" aria-pressed="false">Autorate</button>
+<button type="button" data-view="phases" aria-pressed="false">Saved phases</button>
+</nav>
+<section class="wide" id="detailBufferPanel" data-view-panel="buffer" hidden><iframe id="detailBufferFrame" title="Selected run bufferbloat analytics" src="about:blank" style="display:block;width:100%;height:1500px;border:0"></iframe></section>
+<section class="panel wide" data-view-panel="overview">
+                    <h2>Selected phase · Latency summary</h2>
+                    <p>Min, median, average, P90 and peak RTT from the saved ping summaries. These are aggregate statistics, not a ping-by-ping timeline.</p>
+                    <div class="legend"><span><i style="background:var(--cyan)"></i><span id="profilePrimaryLabel">Primary ping target</span></span><span><i style="background:var(--purple)"></i><span id="profileSecondaryLabel">Secondary ping target</span></span><span><i style="background:var(--amber)"></i><span id="profileTertiaryLabel">Tertiary ping target</span></span></div>
+                    <svg class="chart" id="profileChart" viewBox="0 0 760 295" role="img" aria-label="Primary, secondary, and tertiary aggregate latency statistics"></svg>
+                </section>
+                <section class="panel" data-view-panel="overview">
+                    <h2 id="primaryTitle">Primary ping target</h2>
+                    <p id="primaryName"></p>
+                    <div class="tablewrap"><table><thead><tr><th>Recorded metric</th><th>Value</th></tr></thead><tbody id="primaryStats"></tbody></table></div>
+                </section>
+                <section class="panel" data-view-panel="overview">
+                    <h2 id="secondaryTitle">Secondary ping target</h2>
+                    <p id="secondaryName"></p>
+                    <div class="tablewrap"><table><thead><tr><th>Recorded metric</th><th>Value</th></tr></thead><tbody id="secondaryStats"></tbody></table></div>
+                </section>
+<section class="panel" data-view-panel="overview">
+                    <h2 id="tertiaryTitle">Tertiary ping target</h2>
+                    <p id="tertiaryName"></p>
+                    <div class="tablewrap"><table><thead><tr><th>Recorded metric</th><th>Value</th></tr></thead><tbody id="tertiaryStats"></tbody></table></div>
+                </section>
+                <section class="panel" data-view-panel="overview">
+                    <h2>Same run · Throughput by phase</h2>
+                    <p>Download and upload Mbps recorded for each phase, where available.</p>
+                    <div class="legend"><span><i style="background:var(--cyan)"></i>Download</span><span><i style="background:var(--green)"></i>Upload</span></div>
+                    <svg class="chart" id="throughputChart" viewBox="0 0 760 295" role="img" aria-label="Download and upload throughput by phase"></svg>
+                </section>
+                <section class="panel" data-view-panel="overview">
+                    <h2>Same run · Median latency by phase</h2>
+                    <p>Primary, secondary, and tertiary median RTT by phase, including loaded and idle measurements when available.</p>
+                    <div class="legend"><span><i style="background:var(--cyan)"></i><span id="runPrimaryLabel">Primary ping target</span></span><span><i style="background:var(--purple)"></i><span id="runSecondaryLabel">Secondary ping target</span></span><span><i style="background:var(--amber)"></i><span id="runTertiaryLabel">Tertiary ping target</span></span></div>
+                    <svg class="chart" id="runLatencyChart" viewBox="0 0 760 295" role="img" aria-label="Median ping latency by phase"></svg>
+                </section>
+                <section class="panel" data-view-panel="overview">
+                    <h2>Same run · Bufferbloat latency deltas</h2><p id="runDeltaNotice">Signed loaded-minus-pre-test RTT for the selected run.</p><div class="legend"><span><i style="background:var(--cyan)"></i>Mean</span><span><i style="background:var(--purple)"></i>Median</span><span><i style="background:var(--amber)"></i>P90</span></div><svg class="chart" id="runDeltaChart" viewBox="0 0 760 295" role="img" aria-label="Signed bufferbloat deltas by phase and target"></svg></section>
+                <section class="panel wide" data-view-panel="overview">
+                    <h2>Idle and loaded latency · Interactive comparison</h2>
+                    <p>Compare each recorded phase in this test. Idle and loaded data are linked by run ID, not averaged together.</p>
+                    <div class="interactive">
+                      <label>Ping target <select id="compareTarget"><option value="p1">Primary</option><option value="p2">Secondary</option><option value="p3">Tertiary</option></select></label>
+                      <label>Metric <select id="compareMetric"><option value="median_ms">Median RTT</option><option value="p90_ms">P90 RTT</option><option value="max_ms">Peak RTT</option><option value="rtt_change_ms">RTT change</option></select></label>
+                    </div>
+                    <svg class="chart" id="comparisonChart" viewBox="0 0 760 295" role="img" aria-label="Idle versus loaded latency by test phase"></svg>
+                    <div class="tablewrap"><table><thead><tr><th>Phase</th><th>Target</th><th>Median</th><th>P90</th><th>Peak</th><th>Loss</th><th>RTT change</th></tr></thead><tbody id="comparisonRows"></tbody></table></div>
+                </section>
+                <section class="panel wide" data-view-panel="cpu">
+                    <h2>Router performance · CPU</h2>
+                    <p id="cpuNotice">Checking for recorded CPU data…</p>
+                    <div class="interactive"><label>Test phase <select id="cpuPhase"></select></label></div>
+                    <div class="metadata" id="cpuMetrics"></div>
+                    <svg class="chart" id="cpuChart" viewBox="0 0 760 295" role="img" aria-label="Average CPU utilization by core"></svg>
+                </section>
+                <section class="panel wide" data-view-panel="trace">
+                    <h2>Ping samples · Interactive trace</h2>
+                    <p id="traceNotice">Checking for recorded ping samples…</p>
+                    <div class="interactive">
+                      <label>Test phase <select id="tracePhase"></select></label>
+                      <label>Target <select id="traceTarget"><option value="primary_ms">Primary</option><option value="secondary_ms">Secondary</option><option value="tertiary_ms">Tertiary</option></select></label>
+                      <button class="button" type="button" id="exportTrace" disabled>Export ping CSV</button>
+                    </div>
+                    <div class="metadata" id="traceMetrics"></div>
+                    <svg class="chart" id="traceChart" viewBox="0 0 760 295" role="img" aria-label="Individual ping reply RTT series"></svg>
+                </section>
+                <section class="panel wide" data-view-panel="autorate"><h2>Autorate availability</h2><p>Runtime analytics appear below when recorded telemetry is available for this run.</p></section>
+                <section class="panel wide" id="autoratePanel" data-view-panel="autorate" hidden>
+                    <h2>QoSmate Autorate · Runtime analytics</h2>
+                    <p id="autorateNotice">Checking for recorded Autorate data…</p>
+                    <div class="interactive"><label>Test phase <select id="autoratePhase"></select></label></div>
+                    <div class="metadata" id="autorateMetrics"></div>
+                    <div class="tablewrap" id="autorateStatsWrap"><table>
+                        <thead><tr><th>Metric</th><th>Min</th><th>P10</th><th>Median</th><th>Avg</th><th>P90</th><th>Max</th></tr></thead>
+                        <tbody id="autorateStats"></tbody>
+                    </table></div>
+                    <div class="autorate-charts" id="autorateCharts"></div>
+                </section>
+                <section class="panel wide" data-view-panel="phases">
+                    <h2>Every saved phase in this run</h2>
+                    <p>All recorded phases are shown together. Open any phase for its individual saved statistics.</p>
+                    <div class="tablewrap">
+                        <table><thead><tr><th>Time</th><th>Phase</th><th>Duration</th><th>Down Mbps</th><th>Up Mbps</th><th>Primary P90</th><th>Secondary P90</th><th>Tertiary P90</th><th>Status</th></tr></thead><tbody id="runRows"></tbody></table>
+                    </div>
+                </section>
+            </div>
+            <p class="footnote">RTT change is the mean absolute difference between consecutive ping replies, not one-way jitter or packet-delay variation. Older history may contain aggregate RTT statistics only. Supplemental performance exports save ping reply series, CPU metrics and Autorate observations when enabled; the ping index approximates one-second intervals, not exact timestamps. Missing values are shown as —. Results remain local to your router.</p>
+        </div>
+    </main>
+    <script src="./results-data.js"></script>
+<script src="./bufferbloat-data.js"></script>
+    <script src="./autorate-detail.js"></script>
+    <script>
+        (() => {
+            'use strict';
+            const $ = id => document.getElementById(id);
+            const n = (record, field) => record[field] === '' || record[field] === undefined ? NaN : Number(record[field]);
+            const fmt = (v, digits = 2, unit = '') => Number.isFinite(v) ? v.toFixed(digits) + unit : '—';
+            const dateLabel = timestamp => Number.isFinite(timestamp) ? new Date(timestamp * 1000).toLocaleString() : 'Unknown';
+            const ns = 'http://www.w3.org/2000/svg';
+            const colors = ['#42d4f4', '#bb9eff', '#ffc17a'];
+            const backendLabel = () => 'iperf3';
+            // User-facing aliases only: preserve the original IPs in recorded metadata.
+            const targetNames = new Map([
+                ['75.75.75.75', 'Comcast DNS'],
+                ['75.75.76.76', 'Comcast DNS'],
+                ['1.1.1.1', 'Cloudflare DNS'],
+                ['1.0.0.1', 'Cloudflare DNS'],
+                ['1.1.1.2', 'Cloudflare Malware DNS'],
+                ['1.0.0.2', 'Cloudflare Malware DNS'],
+                ['1.1.1.3', 'Cloudflare Family DNS'],
+                ['1.0.0.3', 'Cloudflare Family DNS'],
+                ['8.8.8.8', 'Google DNS'],
+                ['8.8.4.4', 'Google DNS'],
+                ['9.9.9.9', 'Quad9 DNS'],
+                ['149.112.112.112', 'Quad9 DNS'],
+                ['208.67.222.222', 'OpenDNS'],
+                ['208.67.220.220', 'OpenDNS'],
+                ['94.140.14.14', 'AdGuard DNS'],
+                ['94.140.15.15', 'AdGuard DNS'],
+                ['185.228.168.9', 'CleanBrowsing DNS'],
+                ['185.228.169.9', 'CleanBrowsing DNS'],
+                ['76.76.2.0', 'Control D DNS'],
+                ['76.76.10.0', 'Control D DNS']
+            ]);
+            const targetDisplay = host => targetNames.get(host) || (host || 'Unknown target');
+            const targetTitle = (host, fallback) => targetNames.get(host) || fallback;
+            function element(tag, attrs, content) {
+                const node = document.createElementNS(ns, tag);
+                for (const [key, value] of Object.entries(attrs || {})) node.setAttribute(key, String(value));
+                if (content !== undefined) node.textContent = String(content);
+                return node;
+            }
+            function field(container, label, value) {
+                const wrap = document.createElement('div');
+                wrap.className = 'field';
+                const name = document.createElement('span');
+                name.className = 'label'; name.textContent = label;
+                const val = document.createElement('span');
+                val.className = 'value'; val.textContent = value || '—';
+                wrap.append(name, val);
+                container.append(wrap);
+            }
+            function metricRow(body, label, value) {
+                const tr = document.createElement('tr');
+                const name = document.createElement('td'); name.textContent = label;
+                const result = document.createElement('td'); result.textContent = value;
+                tr.append(name, result); body.append(tr);
+            }
+            function chart(id, labels, series, unit) {
+                const svg = $(id);
+                svg.replaceChildren();
+                const W = 760, H = 295, left = 54, right = 20, top = 26, bottom = 58;
+                const plotW = W - left - right, plotH = H - top - bottom;
+                const values = series.flatMap(s => s.values.filter(Number.isFinite));
+                if (!values.length) {
+                    svg.append(element('text', {x: W / 2, y: H / 2, 'text-anchor':'middle', class:'axis'}, 'No saved measurements for this chart'));
+                    return;
+                }
+                const maxValue = Math.max(...values, 0.01) * 1.14;
+                const y = v => top + plotH - v / maxValue * plotH;
+                for (let tick = 0; tick <= 4; tick++) {
+                    const value = maxValue * tick / 4;
+                    const yy = y(value);
+                    svg.append(element('line', {x1:left, y1:yy, x2:W-right, y2:yy, class:'gridline'}));
+                    svg.append(element('text', {x:left-9, y:yy+4, 'text-anchor':'end', class:'axis'}, Number(value.toFixed(1))));
+                }
+                const groupW = plotW / labels.length;
+                const clusterW = Math.min(groupW * .75, 110);
+                const barGap = 5;
+                const barW = Math.max(5, (clusterW - (series.length - 1) * barGap) / series.length);
+                labels.forEach((label, i) => {
+                    const cx = left + groupW * (i + .5);
+                    svg.append(element('text', {x:cx, y:H - 23, 'text-anchor':'middle', class:'axis'}, label));
+                    series.forEach((s, j) => {
+                        const value = s.values[i];
+                        if (!Number.isFinite(value)) return;
+                        const x = cx - clusterW / 2 + j * (barW + barGap);
+                        const yy = y(value);
+                        const rect = element('rect', {x:x, y:yy, width:barW, height:Math.max(1, top + plotH - yy), rx:3, fill:s.color});
+                        rect.append(element('title', {}, label + ' · ' + s.name + ': ' + fmt(value, 3, ' ' + unit)));
+                        svg.append(rect);
+                    });
+                });
+                svg.append(element('text', {x:left, y:16, class:'axis'}, unit));
+            }
+            function detailUrl(row) {
+                const params = new URLSearchParams({
+                    run: row.run_id || '', epoch: row.epoch, phase: row.phase || '', row: String(row.__row)
+                });
+                return './detail.html?' + params.toString();
+            }
+
+            function runComparison(sameRun) {
+                const display=()=>{
+                    const host=$('compareTarget').value, metric=$('compareMetric').value;
+                    const labels=sameRun.map(r=>r.phase||'Unknown');
+                    chart('comparisonChart',labels,[{
+                      name:host==='p1'?'Primary':host==='p2'?'Secondary':'Tertiary',color:colors[0],
+                      values:sameRun.map(r=>n(r,host+'_'+metric))
+                    }],metric==='rtt_change_ms'?'ms (mean consecutive change)':'ms RTT');
+                    const tbody=$('comparisonRows');tbody.replaceChildren();
+                    for(const row of sameRun){
+                        for(const [prefix,hostName] of [['p1',row.primary_host],['p2',row.secondary_host],['p3',row.tertiary_host]]){
+                            const tr=document.createElement('tr');
+                            [row.phase||'—',targetDisplay(hostName),
+                             fmt(n(row,prefix+'_median_ms'),2,' ms'),
+                             fmt(n(row,prefix+'_p90_ms'),2,' ms'),
+                             fmt(n(row,prefix+'_max_ms'),2,' ms'),
+                             fmt(n(row,prefix+'_loss_pct'),2,'%'),
+                             fmt(n(row,prefix+'_rtt_change_ms'),2,' ms')].forEach(value=>{
+                                const td=document.createElement('td');td.textContent=value;tr.append(td);
+                            });tbody.append(tr);
+                        }
+                    }
+                };
+                $('compareTarget').addEventListener('change',display);
+                $('compareMetric').addEventListener('change',display);
+                display();
+            }
+            function pingPlot(samples,hostLabel){
+                const svg=$('traceChart');svg.replaceChildren();
+                if(!Array.isArray(samples)||!samples.length){
+                    svg.append(element('text',{x:380,y:150,'text-anchor':'middle',class:'axis'},'No ping replies recorded'));return;
+                }
+                const W=760,H=295,L=57,R=18,T=23,B=46,valid=samples.map(Number).filter(Number.isFinite);
+                if(!valid.length)return;
+                const maxY=Math.max(1,...valid)*1.18, maxIndex=Math.max(valid.length-1,1);
+                const x=i=>L+(W-L-R)*i/maxIndex,y=v=>T+(H-T-B)*(1-v/maxY);
+                for(let i=0;i<=4;i++){
+                    const yy=T+(H-T-B)*i/4;
+                    svg.append(element('line',{x1:L,x2:W-R,y1:yy,y2:yy,class:'gridline'}));
+                    svg.append(element('text',{x:L-8,y:yy+4,'text-anchor':'end',class:'axis'},fmt(maxY*(4-i)/4,1)));
+                }
+                svg.append(element('text',{x:L,y:16,class:'axis'},hostLabel+' · ping replies (milliseconds)'));
+                svg.append(element('text',{x:W/2,y:H-9,'text-anchor':'middle',class:'axis'},'Reply sequence (roughly 1 per second)'));
+                svg.append(element('polyline',{fill:'none',stroke:'#42d4f4','stroke-width':2,
+                    points:valid.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}));
+                const step=Math.max(1,Math.ceil(valid.length/110));
+                valid.forEach((v,i)=>{if(i%step!==0)return;
+                    const dot=element('circle',{cx:x(i),cy:y(v),r:3,fill:'#bb9eff'});
+                    dot.append(element('title',{},'Reply '+(i+1)+' · '+fmt(v,3,' ms')));
+                    svg.append(dot);
+                });
+            }
+            async function performanceDetails(sameRun, selectedRecord) {
+                const data=new Map();
+                const phases=[...new Set(sameRun.map(r=>r.phase))];
+                const run=sameRun[0]?.run_id||'';
+                if(/^[A-Za-z0-9_.:+-]+$/.test(run)) {
+                    await Promise.all(phases.map(async phase=>{
+                        if(!/^(idle|concurrent|download|upload)$/.test(phase))return;
+                        try{
+                            const response=await fetch('./data/performance/'+encodeURIComponent(run+'-'+phase)+'.json',
+                                {cache:'no-store'});
+                            if(!response.ok)return;
+                            const side=await response.json();
+                            if(side.run_id===run && side.phase===phase)data.set(phase,side);
+                        }catch(e){/* Older CLI runs do not have supplemental data */ }
+                    }));
+                }
+                const selectedState=PxsResults.resolveState(selectedRecord,data.get(selectedRecord.phase));
+                $('autorateRecordedState').textContent=PxsResults.label(selectedState);
+                PxsAutorate.renderConfiguration(selectedState,data.get(selectedRecord.phase)?.autorate_config);
+                PxsAutorate.render(sameRun,data,selectedRecord.phase);
+                const cpuSelect=$('cpuPhase'),traceSelect=$('tracePhase');
+                for(const phase of phases){
+                    for(const select of [cpuSelect,traceSelect]){
+                        const opt=document.createElement('option');opt.value=phase;opt.textContent=phase;
+                        select.append(opt);
+                    }
+                }
+                const showCPU=()=>{
+                    const phase=cpuSelect.value,saved=data.get(phase);
+                    const row=sameRun.find(r=>r.phase===phase)||sameRun[0];
+                    const backend=backendLabel(row);
+                    const cores=saved?.cpu?.cores?.filter(core=>Number.isFinite(Number(core.avg_pct)))||[];
+                    $('cpuMetrics').replaceChildren();
+                    if(!cores.length){
+                        $('cpuNotice').textContent='CPU usage was not exported for this phase. Historical console output cannot be reconstructed from CSV.';
+                        chart('cpuChart',[],[{name:'CPU',color:colors[0],values:[]}],'% busy');return;
+                    }
+                    const vals=cores.map(core=>Number(core.avg_pct));
+                    $('cpuNotice').textContent='Router CPU during '+phase+' · average load per core. Test-process CPU includes the shell and reaped local child processes (throughput workers during loaded tests, plus ping and helper processes). The percentage is relative to total available router CPU capacity across all cores; remote-server CPU is excluded.';
+                    field($('cpuMetrics'),'Average core busy',fmt(vals.reduce((a,b)=>a+b,0)/vals.length,1,'%'));
+                    field($('cpuMetrics'),'Busiest core',cores[vals.indexOf(Math.max(...vals))].core+' · '+fmt(Math.max(...vals),1,'%'));
+                    const rawProcess=saved.cpu.test_process_overhead_pct;
+                    const processOverhead=rawProcess==null?NaN:Number(rawProcess);
+                    const rawShell=saved.cpu.script_overhead_pct;
+                    const shellOverhead=rawShell==null?NaN:Number(rawShell);
+                    field($('cpuMetrics'),phase==='idle'?'Idle test processes':'Test processes · '+backend,fmt(processOverhead,3,'%'));
+                    field($('cpuMetrics'),'Shell only',fmt(shellOverhead,3,'%'));
+                    if(saved.cpu.test_process_cpu_ticks!=null) {
+                        field($('cpuMetrics'),'Total test CPU ticks',fmt(Number(saved.cpu.test_process_cpu_ticks),0));
+                        field($('cpuMetrics'),'Reaped child CPU ticks',fmt(Number(saved.cpu.child_cpu_ticks),0));
+                        field($('cpuMetrics'),'Shell CPU ticks',fmt(Number(saved.cpu.script_cpu_ticks),0));
+                        field($('cpuMetrics'),'Router CPU ticks',fmt(Number(saved.cpu.system_cpu_ticks),0));
+                    }
+                    chart('cpuChart',cores.map(core=>core.core),[
+                      {name:'Mean busy',color:colors[0],values:vals},
+                      {name:'Load variation (std. dev.)',color:colors[1],values:cores.map(core=>Number(core.stddev_pct))}
+                    ],'%');
+                    for(const core of cores)if(core.avg_mhz!=null)field($('cpuMetrics'),core.core+' mean frequency',fmt(Number(core.avg_mhz),0,' MHz'));
+                };
+                const showTrace=()=>{
+                    const phase=traceSelect.value;
+                    const samples=data.get(phase)?.ping?.[$('traceTarget').value]||[];
+                    $('traceNotice').textContent=samples.length ?
+                      samples.length+' recorded reply RTTs in '+phase+' (not an exact timestamp series).':
+                      'No ping-by-ping series for this phase. Older results contain aggregate metrics only.';
+                    const row=sameRun.find(r=>r.phase===phase);
+                    const label=targetDisplay($('traceTarget').value==='primary_ms'?row?.primary_host:$('traceTarget').value==='secondary_ms'?row?.secondary_host:row?.tertiary_host);
+                    const valid=samples.map(Number).filter(Number.isFinite);
+                    const metrics=$('traceMetrics');metrics.replaceChildren();
+                    $('exportTrace').disabled=!valid.length;
+                    if(valid.length){
+                        const sorted=[...valid].sort((a,b)=>a-b);
+                        const p95=sorted[Math.ceil(sorted.length*.95)-1];
+                        field(metrics,'Sample P95',fmt(p95,2,' ms'));
+                        field(metrics,'Replies above 50 ms',valid.filter(v=>v>50).length+' / '+valid.length);
+                        field(metrics,'Replies above 100 ms',valid.filter(v=>v>100).length+' / '+valid.length);
+                        field(metrics,'Peak reply',fmt(sorted[sorted.length-1],2,' ms'));
+                    }
+                    $('exportTrace').onclick=()=>{
+                        if(!valid.length)return;
+                        const csv='reply_index,rtt_ms\n'+valid.map((v,i)=>(i+1)+','+v.toFixed(3)).join('\n')+'\n';
+                        const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+                        const url=URL.createObjectURL(blob);
+                        const a=document.createElement('a');
+                        a.href=url;a.download='pxs-ping-'+(run.replace(/[^A-Za-z0-9_-]/g,'_'))+'-'+phase+'-'+$('traceTarget').value+'.csv';
+                        document.body.append(a);a.click();a.remove();
+                        setTimeout(()=>URL.revokeObjectURL(url),1000);
+                    };
+                    pingPlot(samples,label);
+                };
+                cpuSelect.addEventListener('change',showCPU);
+                traceSelect.addEventListener('change',showTrace);
+                $('traceTarget').addEventListener('change',showTrace);
+                showCPU();showTrace();
+            }
+            function render(record, records) {
+                const sameRun = (record.run_id
+                    ? records.filter(r => r.run_id === record.run_id)
+                    : [record]).sort((a, b) => n(a, 'epoch') - n(b, 'epoch'));
+                $('subtitle').textContent = dateLabel(n(record, 'epoch')) + ' · ' + backendLabel(record) + ' · ' + (record.phase || 'Unknown phase') + ' · ' + (record.status || 'unknown');
+                const summary = [
+                    ['Backend', backendLabel(record)], ['Phase', record.phase || '—'], ['Duration', fmt(n(record, 'seconds'), 0, ' s')],
+                    ['Download', fmt(n(record, 'download_mbps'), 2, ' Mbps')], ['Upload', fmt(n(record, 'upload_mbps'), 2, ' Mbps')],
+                    [targetTitle(record.primary_host, 'Primary') + ' median', fmt(n(record, 'p1_median_ms'), 2, ' ms')], [targetTitle(record.secondary_host, 'Secondary') + ' median', fmt(n(record, 'p2_median_ms'), 2, ' ms')],
+                    [targetTitle(record.primary_host, 'Primary') + ' P90', fmt(n(record, 'p1_p90_ms'), 2, ' ms')], [targetTitle(record.secondary_host, 'Secondary') + ' P90', fmt(n(record, 'p2_p90_ms'), 2, ' ms')],
+                     [targetTitle(record.tertiary_host, 'Tertiary') + ' median', fmt(n(record, 'p3_median_ms'), 2, ' ms')], [targetTitle(record.tertiary_host, 'Tertiary') + ' P90', fmt(n(record, 'p3_p90_ms'), 2, ' ms')],
+                    ['Autorate', PxsResults.label(record.autorate_state)]
+                ];
+                for (const [label, value] of summary) {
+                    const card = document.createElement('div'); card.className = 'stat';
+                    const name = document.createElement('div'); name.className = 'label'; name.textContent = label;
+                    const val = document.createElement('div'); val.className = 'value'; val.textContent = value;
+                    card.append(name, val); $('summary').append(card);
+                }
+                const fields = [
+                    ['Run ID', 'run_id'], ['Unix epoch (s)', 'epoch'], ['Saved local timestamp', 'local_time'],
+                    ['Test phase', 'phase'], ['Result status', 'status'], ['QoSmate state', 'qos_state'],
+                    ['QoSmate mode', 'qos_mode'], ['Queue discipline', 'qdisc'], ['Test server', 'server'],
+                    ['Primary target', 'primary_host'], ['Secondary target', 'secondary_host'], ['Tertiary target', 'tertiary_host'],
+                    ['TCP streams', 'streams'], ['Test duration (seconds)', 'seconds'],
+                    ['Download throughput (Mbps)', 'download_mbps'], ['Upload throughput (Mbps)', 'upload_mbps']
+                ];
+                field($('metadata'),'Throughput backend',backendLabel(record));
+                field($('metadata'),'Autorate',PxsResults.label(record.autorate_state));
+                $('metadata').lastElementChild.querySelector('.value').id='autorateRecordedState';
+                for (const [label, key] of fields) field($('metadata'), label, record[key]);
+                const metricDefs = [
+                    ['Minimum RTT', 'min_ms', 3, ' ms'], ['Median RTT', 'median_ms', 3, ' ms'],
+                    ['Mean RTT', 'avg_ms', 3, ' ms'], ['P90 RTT', 'p90_ms', 3, ' ms'],
+                    ['Peak RTT', 'max_ms', 3, ' ms'], ['Packet loss', 'loss_pct', 2, '%'],
+                    ['Mean consecutive RTT change', 'rtt_change_ms', 3, ' ms'],
+                    ['Ping samples', 'samples', 0, '']
+                ];
+                $('primaryTitle').textContent = targetTitle(record.primary_host, 'Primary ping target');
+                $('secondaryTitle').textContent = targetTitle(record.secondary_host, 'Secondary ping target');
+                $('tertiaryTitle').textContent = targetTitle(record.tertiary_host, 'Tertiary ping target');
+                $('primaryName').textContent = 'Primary ping target · ' + (record.primary_host || 'Unknown');
+                $('secondaryName').textContent = 'Secondary ping target · ' + (record.secondary_host || 'Unknown');
+                $('tertiaryName').textContent = 'Tertiary ping target · ' + (record.tertiary_host || 'Not recorded');
+                $('profilePrimaryLabel').textContent = targetDisplay(record.primary_host);
+                $('profileSecondaryLabel').textContent = targetDisplay(record.secondary_host);
+                $('profileTertiaryLabel').textContent = targetDisplay(record.tertiary_host);
+                $('runPrimaryLabel').textContent = targetDisplay(record.primary_host);
+                $('runSecondaryLabel').textContent = targetDisplay(record.secondary_host);
+                $('runTertiaryLabel').textContent = targetDisplay(record.tertiary_host);
+                for (const [label, key, precision, unit] of metricDefs) {
+                    metricRow($('primaryStats'), label, fmt(n(record, 'p1_' + key), precision, unit));
+                    metricRow($('secondaryStats'), label, fmt(n(record, 'p2_' + key), precision, unit));
+                    metricRow($('tertiaryStats'), label, fmt(n(record, 'p3_' + key), precision, unit));
+                }
+                chart('profileChart', ['Min','Median','Mean','P90','Peak'], [
+                    {name:targetDisplay(record.primary_host), color:colors[0], values:['min_ms','median_ms','avg_ms','p90_ms','max_ms'].map(k => n(record, 'p1_' + k))},
+                    {name:targetDisplay(record.secondary_host), color:colors[1], values:['min_ms','median_ms','avg_ms','p90_ms','max_ms'].map(k => n(record, 'p2_' + k))},
+                     {name:targetDisplay(record.tertiary_host), color:colors[2], values:['min_ms','median_ms','avg_ms','p90_ms','max_ms'].map(k => n(record, 'p3_' + k))}
+                ], 'ms');
+                chart('throughputChart', sameRun.map(r => r.phase || 'Unknown'), [
+                    {name:'Download', color:colors[0], values:sameRun.map(r => n(r, 'download_mbps'))},
+                    {name:'Upload', color:'#55e4ab', values:sameRun.map(r => n(r, 'upload_mbps'))}
+                ], 'Mbps');
+                chart('runLatencyChart', sameRun.map(r => r.phase || 'Unknown'), [
+                    {name:targetDisplay(record.primary_host) + ' median', color:colors[0], values:sameRun.map(r => n(r, 'p1_median_ms'))},
+                    {name:targetDisplay(record.secondary_host) + ' median', color:colors[1], values:sameRun.map(r => n(r, 'p2_median_ms'))},
+                     {name:targetDisplay(record.tertiary_host) + ' median', color:colors[2], values:sameRun.map(r => n(r, 'p3_median_ms'))}
+                ], 'ms');
+                runComparison(sameRun);
+                performanceDetails(sameRun,record);
+                const columns = [
+                    r => dateLabel(n(r, 'epoch')),
+                    r => r.phase || '—',
+                    r => fmt(n(r, 'seconds'), 0, ' s'),
+                    r => fmt(n(r, 'download_mbps'), 2),
+                    r => fmt(n(r, 'upload_mbps'), 2),
+                    r => fmt(n(r, 'p1_p90_ms'), 2, ' ms'),
+                    r => fmt(n(r, 'p2_p90_ms'), 2, ' ms'),
+                     r => fmt(n(r, 'p3_p90_ms'), 2, ' ms'),
+                    r => r.status || '—'
+                ];
+                for (const row of sameRun) {
+                    const tr = document.createElement('tr');
+                    if (row.__row === record.__row) tr.className = 'run-current';
+                    columns.forEach((cell, i) => {
+                        const td = document.createElement('td');
+                        if (i === 0) {
+                            const link = document.createElement('a');
+                            link.href = detailUrl(row); link.textContent = cell(row);
+                            td.append(link);
+                        } else {
+                            td.textContent = cell(row);
+                        }
+                        tr.append(td);
+                    });
+                    $('runRows').append(tr);
+                }
+            }
+            async function load() {
+                try {
+                    const records = await PxsResults.load();
+                    if (!records.length) throw new Error('No saved iperf3 results');
+                    const query = new URLSearchParams(location.search);
+                    const rowId = Number(query.get('row'));
+                    let selected;
+                    if (query.has('run') && query.has('epoch') && query.has('phase')) {
+                        const matches=records.filter(r => r.run_id === query.get('run') &&
+                            r.epoch === query.get('epoch') && r.phase === query.get('phase'));
+                        selected=matches.find(r=>r.__row===rowId) || (matches.length===1?matches[0]:undefined);
+                    }
+                    if (!selected && query.has('row') && Number.isInteger(rowId) && rowId >= 0) {
+                        const candidate = records.find(r => r.__row === rowId);
+                        if (candidate && (!query.has('epoch') || candidate.epoch === query.get('epoch')) &&
+                            (!query.has('run') || candidate.run_id === query.get('run')) &&
+                            (!query.has('phase') || candidate.phase === query.get('phase'))) selected = candidate;
+                    }
+                    if (!selected && query.get('latest') === '1') {
+                        selected=records.filter(r=>r.phase!=='idle'&&r.status==='ok')
+                            .sort((a,b)=>n(b,'epoch')-n(a,'epoch'))[0] ||
+                            [...records].sort((a,b)=>n(b,'epoch')-n(a,'epoch'))[0];
+                    }
+                    if (!selected) throw new Error('The selected measurement was not found. Return to results and open the row again.');
+                    if(query.get('embedded')==='1')document.body.classList.add('embedded');
+                    render(selected, records);
+                    const pairs=PxsBufferbloat.analyze(records.filter(r=>r.run_id===selected.run_id)).pairs;
+                    const deltaChart=$('runDeltaChart'), ns='http://www.w3.org/2000/svg';
+                    function mark(tag,attrs,label){const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(label!==undefined)el.textContent=label;deltaChart.append(el);return el;}
+                    const values=pairs.flatMap(p=>PxsBufferbloat.metrics.map(m=>p.values[m])).filter(Number.isFinite);
+                    if(!values.length){$('runDeltaNotice').textContent='No eligible paired baseline and loaded RTT values for this run.';mark('text',{x:380,y:145,'text-anchor':'middle',fill:'currentColor'},'No paired data');}
+                    else{
+                        const lo=Math.min(0,...values),hi=Math.max(0,...values),span=hi-lo||1;
+                        const y=v=>20+(hi-v)/span*205,zero=y(0),step=680/pairs.length;
+                        for(let t=0;t<=4;t++){const v=lo+span*t/4;mark('line',{x1:55,x2:735,y1:y(v),y2:y(v),stroke:'#344c68','stroke-dasharray':'3 4'});mark('text',{x:48,y:y(v)+4,'text-anchor':'end',fill:'#91a7c1','font-size':11},v.toFixed(1));}
+                        mark('line',{x1:55,x2:735,y1:zero,y2:zero,stroke:'#91a7c1'});
+                        pairs.forEach((p,k)=>{const center=55+step*(k+.5),w=Math.min(24,step/4);PxsBufferbloat.metrics.forEach((m,j)=>{const v=p.values[m];if(!Number.isFinite(v))return;const bar=mark('rect',{x:center+(j-1.5)*w,y:Math.min(y(v),zero),width:w-2,height:Math.max(1,Math.abs(y(v)-zero)),fill:['#42d4f4','#ad91ff','#ffb76b'][j]});const title=document.createElementNS(ns,'title');title.textContent=p.target+' '+p.phase+' '+m+': '+v.toFixed(2)+' ms';bar.append(title);});mark('text',{x:center,y:245,'text-anchor':'middle',fill:'#91a7c1','font-size':10},p.target);mark('text',{x:center,y:259,'text-anchor':'middle',fill:'#91a7c1','font-size':10},p.phase);});
+                    }
+                    $('message').hidden = true;
+                    $('detail').hidden = false;
+                    const switcher=$('detailSwitch'), frame=$('detailBufferFrame');
+                    const buttons=[...switcher.querySelectorAll('button[data-view]')];
+                    const panels=[...document.querySelectorAll('[data-view-panel]')];
+                    function toggleView(view){
+                        for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.view===view));
+                        for(const panel of panels)panel.classList.toggle('inactive',panel.dataset.viewPanel!==view);
+                        $('detailBufferPanel').hidden=view!=='buffer';
+                        if(view==='buffer'&&frame.getAttribute('src')==='about:blank')frame.src='./bufferbloat.html?'+new URLSearchParams({embed:'1',run:selected.run_id||''});
+                    }
+                    for(const button of buttons)button.addEventListener('click',()=>toggleView(button.dataset.view));
+                    toggleView('overview');
+                    window.addEventListener('message',e=>{
+                        const h=Number(e.data?.height);
+                        if(e.origin===location.origin&&e.source===frame.contentWindow&&e.data?.type==='pxs-buffer-height'&&Number.isFinite(h)&&h>100&&h<20000)frame.style.height=Math.ceil(h+30)+'px';
+                    });
+                } catch (error) {
+                    $('message').className = 'status error';
+                    $('message').textContent = error.message;
+                }
+            }
+            load();
+        })();
+    </script>
+</body>
+</html>

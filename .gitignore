@@ -1,0 +1,22 @@
+# Local runtime exports and temporary artifacts
+/www/speed-results/data/*
+!/www/speed-results/data/history.csv
+*.zip
+*.log
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db
+
+# Node / editor artifacts (if present)
+node_modules/
+.vscode/
+.idea/
+
+# Windows download metadata
+*:Zone.Identifier
+
+# Preserve empty performance directory
+!/www/speed-results/data/performance/
+/www/speed-results/data/performance/*
+!/www/speed-results/data/performance/.placeholder

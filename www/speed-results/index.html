@@ -1,0 +1,1091 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>pXs-Net | Network Results</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #080e1b;
+            --pane: #111b2e;
+            --pane2: #15223a;
+            --edge: #263650;
+            --fg: #e8f3ff;
+            --muted: #91a7c1;
+            --cyan: #42d4f4;
+            --blue: #6d91ff;
+            --green: #55e4ab;
+            --amber: #ffc17a;
+            --red: #ff7792;
+            --purple: #bb9eff
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            margin: 0;
+            background: radial-gradient(ellipse at 10% -15%, #15254b 0, transparent 46%), radial-gradient(ellipse at 100% 0%, #14263a 0, transparent 35%), var(--bg);
+            font: 14px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            color: var(--fg);
+            min-height: 100vh
+        }
+
+        a {
+            color: var(--cyan);
+            text-decoration: none
+        }
+
+        a:hover {
+            text-decoration: underline
+        }
+
+        .shell {
+            max-width: fit-content;
+            margin: auto;
+            padding: 30px 28px 50px
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px
+        }
+
+        .local-clock {
+            min-width: 0;
+            text-align: right
+        }
+
+        .clock-label {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 750;
+            letter-spacing: .12em;
+            text-transform: uppercase
+        }
+
+        .local-clock time {
+            display: block;
+            margin-top: 3px;
+            color: var(--cyan);
+            font-size: 15px;
+            font-weight: 650;
+            font-variant-numeric: tabular-nums
+        }
+
+        .banner {
+            width: 100%;
+            margin: 8px auto 12px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: linear-gradient(110deg, #30dfff09, transparent 45%, #a572ff09);
+            box-shadow: -5px 0 22px #30dfff0a, 5px 0 22px #a572ff0a;
+        }
+
+        .banner img {
+            display: block;
+            width: 100%;
+            height: auto;
+            --edges: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent),
+                     linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+            -webkit-mask-image: var(--edges);
+            -webkit-mask-composite: source-in;
+            mask-image: var(--edges);
+            mask-composite: intersect;
+        }
+
+        .mast {
+            display: flex;
+            gap: 18px;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--edge);
+            padding-bottom: 24px
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 15px
+        }
+
+        .mark {
+            width: 51px;
+            height: 51px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(145deg, #163b61, #112545);
+            border-radius: 15px;
+            border: 1px solid #2b5c8f;
+            box-shadow: inset 0 0 24px #0d8ec326
+        }
+
+        .mark svg {
+            width: 33px;
+            height: 33px
+        }
+
+        .eyebrow {
+            font-size: 11px;
+            color: var(--cyan);
+            font-weight: 750;
+            letter-spacing: .16em;
+            text-transform: uppercase
+        }
+
+        .brand h1 {
+            margin: 2px 0 0;
+            font-size: 23px;
+            letter-spacing: -.04em
+        }
+
+        .actionbar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap
+        }
+
+        .button {
+            border: 1px solid var(--edge);
+            border-radius: 10px;
+            background: var(--pane);
+            color: var(--fg);
+            font: inherit;
+            padding: 10px 14px;
+            font-weight: 650;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .button:hover {
+            border-color: #6098c9;
+            background: #172b46;
+            text-decoration: none
+        }
+
+        .button.primary {
+            background: linear-gradient(120deg, #127fad, #185486);
+            border-color: #338ab8
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--muted)
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--green);
+            border-radius: 50%;
+            box-shadow: 0 0 12px var(--green)
+        }
+
+        .dot.failed {
+            background: var(--red);
+            box-shadow: 0 0 12px var(--red)
+        }
+
+        .intro {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 28px 0 19px
+        }
+
+        .intro h2 {
+            font-size: 27px;
+            margin: 0;
+            letter-spacing: -.045em
+        }
+
+        .intro p {
+            color: var(--muted);
+            margin: 6px 0 0
+        }
+
+        .last {
+            font-size: 12px;
+            color: var(--muted)
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 5px 0 18px
+        }
+
+        .control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid var(--edge);
+            background: #121d30;
+            border-radius: 9px;
+            padding: 5px 10px;
+            color: var(--muted);
+            font-size: 12px
+        }
+
+        .control input[type=date] { background:var(--panel); color:var(--fg); border:1px solid var(--border); border-radius:7px; padding:8px; max-width:100%; color-scheme:dark; }
+        .control[hidden] { display:none; }
+        .control select {
+            color: var(--fg);
+            background: transparent;
+            border: 0;
+            padding: 5px 12px 5px 1px;
+            outline: none;
+            min-width: 88px;
+            font: inherit;
+            font-size: 13px
+        }
+
+        .control option {
+            background: #12223b;
+            color: #fff
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px
+        }
+
+        .stat,
+        .panel {
+            background: linear-gradient(160deg, rgba(21, 34, 56, .98), rgba(15, 25, 43, .97));
+            border: 1px solid var(--edge);
+            box-shadow: 0 9px 30px #0208143d;
+            border-radius: 15px
+        }
+
+        .stat {
+            padding: 20px 21px;
+            position: relative;
+            overflow: hidden
+        }
+
+        .stat:before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--tone, var(--cyan))
+        }
+
+        .stat .label {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .11em;
+            color: var(--muted)
+        }
+
+        .stat .val {
+            font-size: clamp(25px, 3vw, 38px);
+            font-weight: 760;
+            line-height: 1.35;
+            letter-spacing: -.045em;
+            margin: 9px 0 4px
+        }
+
+        .stat .val span {
+            font-size: 13px;
+            letter-spacing: 0;
+            color: var(--muted);
+            font-weight: 550
+        }
+
+        .stat .sub {
+            font-size: 12px;
+            color: var(--muted)
+        }
+
+        .testmeta {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 14px
+        }
+
+        .metacell {
+            background: #121d30;
+            border: 1px solid var(--edge);
+            border-radius: 10px;
+            padding: 11px 14px;
+            min-width: 0
+        }
+
+        .metacell .label {
+            font-size: 10px;
+            color: var(--muted);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .08em
+        }
+
+        .metacell .value {
+            font-size: 14px;
+            font-weight: 700;
+            margin-top: 5px;
+            overflow-wrap: anywhere
+        }
+
+        .graphs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 17px
+        }
+
+        .panel {
+            padding: 20px;
+            min-width: 0
+        }
+
+        .panelhead {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            gap: 12px
+        }
+
+        .panel h3 {
+            font-size: 15px;
+            letter-spacing: -.02em;
+            margin: 0 0 2px
+        }
+
+        .panel .details {
+            color: var(--muted);
+            font-size: 12px;
+            margin: 0
+        }
+
+        .legend {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            color: var(--muted);
+            font-size: 12px;
+            white-space: nowrap
+        }
+
+        .legend i {
+            display: inline-block;
+            height: 8px;
+            width: 8px;
+            border-radius: 100%;
+            margin-right: 5px
+        }
+
+        .chart {
+            width: 100%;
+            height: 256px;
+            margin-top: 12px;
+            display: block
+        }
+
+        .chart text {
+            fill: #849ab4;
+            font-size: 11px
+        }
+
+        .chart .gridline {
+            stroke: #294059;
+            stroke-dasharray: 3 5
+        }
+
+        .chart .axis {
+            stroke: #36506a
+        }
+
+        .chart .line {
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-width: 2.2
+        }
+
+        .chart .point {
+            stroke: #101a2c;
+            stroke-width: 1.4
+        }
+
+        .allrecords {
+            margin-top: 18px
+        }
+
+        .tablewrap {
+            overflow-x: auto;
+            margin-top: 15px;
+            scrollbar-color: #4c6583 #14233a
+        }
+
+        .pagination {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 18px
+        }
+
+        .pagination-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .pagination-status {
+            color: var(--muted);
+            font-size: 12px;
+            font-variant-numeric: tabular-nums
+        }
+
+        .pagination .button:disabled {
+            opacity: .45;
+            cursor: not-allowed
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            white-space: nowrap;
+            font-size: 12px
+        }
+
+        thead th {
+            color: #9eb2cc;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            font-size: 10px;
+            padding: 11px 9px;
+            border-bottom: 1px solid var(--edge)
+        }
+
+        tbody td {
+            border-bottom: 1px solid #233249;
+            padding: 12px 9px
+        }
+
+        tbody tr:hover {
+            background: #21334b7a
+        }
+
+        .result-row { cursor: pointer }
+        .result-row:focus-within { background: #21334b7a }
+        .result-link { color: inherit; text-decoration: none; display: block }
+        .result-row:hover .result-link, .result-link:focus-visible {
+            color: var(--cyan);
+            text-decoration: underline
+        }
+
+        .pill {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .035em;
+            padding: 3px 8px;
+            border-radius: 100px;
+            background: #384a62;
+            color: #c7d8ec
+        }
+
+        .pill.on {
+            background: #153d38;
+            color: #66eac0
+        }
+
+        .pill.off {
+            background: #4a351f;
+            color: #ffd191
+        }
+
+        .pill.unknown {
+            background: #483a5c;
+            color: #e1baff
+        }
+
+        .number {
+            font-variant-numeric: tabular-nums
+        }
+
+        .good {
+            color: var(--green)
+        }
+
+        .warning {
+            color: var(--amber)
+        }
+
+        .bad {
+            color: var(--red)
+        }
+
+        .muted {
+            color: var(--muted)
+        }
+
+        .empty {
+            padding: 35px 12px;
+            text-align: center;
+            color: var(--muted)
+        }
+
+        .notice {
+            margin-top: 17px;
+            color: var(--muted);
+            font-size: 12px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            line-height: 1.7
+        }
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 34px;
+            border-top: 1px solid var(--edge);
+            padding-top: 18px
+        }
+
+        .footer b {
+            color: var(--fg)
+        }
+
+        .skeleton {
+            color: var(--muted)
+        }
+
+        @media(max-width:960px) {
+            .testmeta {
+                grid-template-columns: repeat(2, minmax(0, 1fr))
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .graphs {
+                grid-template-columns: 1fr
+            }
+
+            .mast {
+                align-items: start;
+                flex-direction: column
+            }
+        }
+
+        @media(max-width:560px) {
+            .local-clock {
+                text-align: left
+            }
+            .testmeta {
+                grid-template-columns: 1fr 1fr
+            }
+
+            .shell {
+                padding: 16px 13px 36px
+            }
+
+            .brand h1 {
+                font-size: 20px
+            }
+
+            .intro h2 {
+                font-size: 23px
+            }
+
+            .intro {
+                display: block
+            }
+
+            .last {
+                margin-top: 12px
+            }
+
+            .stat {
+                padding: 14px
+            }
+
+            .stat .val {
+                font-size: 28px
+            }
+
+            .button {
+                padding: 8px 10px
+            }
+
+            .control {
+                flex: 1;
+                justify-content: space-between
+            }
+
+            .control select {
+                min-width: 0
+            }
+
+            .panel {
+                padding: 14px
+            }
+
+            .chart {
+                height: 220px
+            }
+        }
+    table thead th[data-sort]{cursor:pointer;user-select:none;white-space:nowrap}table thead th[data-sort]:hover{color:var(--cyan)}table thead th[data-sort][aria-sort="ascending"]::after{content:" ▲";color:var(--cyan)}table thead th[data-sort][aria-sort="descending"]::after{content:" ▼";color:var(--cyan)}
+
+/* iperf3 measurement severity colors; presentation only */
+.allrecords tbody td.metric-down{color:var(--cyan);font-weight:650}
+.allrecords tbody td.metric-up{color:var(--green);font-weight:650}
+.allrecords tbody td.metric-good{color:var(--green);font-weight:650}
+.allrecords tbody td.metric-warn{color:var(--amber);font-weight:650}
+.allrecords tbody td.metric-bad{color:var(--red);font-weight:650}
+.graphs .chart{height:auto;aspect-ratio:760/310;min-height:220px}.history-head{flex-wrap:wrap;gap:10px}.history-picker{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.history-picker select{background:#101d30;color:var(--fg);border:1px solid #344c68;border-radius:7px;padding:7px 10px;font:inherit}.history-legend{margin-top:8px;justify-content:flex-start;flex-wrap:wrap}
+</style>
+</head>
+
+<body>
+    <div class="shell">
+        <div class="topbar">
+            <div class="local-clock">
+                <span class="clock-label">Local PC time</span>
+                <time id="localTime">&mdash;</time>
+            </div>
+        </div>
+        <div class="banner">
+            <img src="./pxs-speedtest-analytics.webp" alt="pXs-Speedtest Analytics" width="2400" height="400" fetchpriority="high">
+        </div>
+        <header class="mast">
+            <div class="brand">
+                <div class="mark" aria-hidden="true"><svg viewBox="0 0 42 42" fill="none">
+                        <path d="M3 25h8l4-15 7 24 5-13h12" stroke="#5ae4e1" stroke-width="3.4" stroke-linejoin="round"
+                            stroke-linecap="round" />
+                        <circle cx="37" cy="21" r="3" fill="#68a7ff" />
+                    </svg></div>
+                <div>
+                    <div class="eyebrow">pXs-Net / Network diagnostics</div>
+                    <h1>Speed Results <span style="color:var(--cyan)">/</span> Analytics</h1>
+                </div>
+            </div>
+            <div class="actionbar"><span class="status"><i id="health" class="dot"></i><span id="healthText">Loading
+                        history</span></span><button class="button" type="button" id="refresh">↻ Refresh</button><a
+                    class="button primary" id="csv" href="./data/history.csv" download="pxs-speed-results.csv">↓
+                    CSV</a><a class="button" id="jsonl" href="./data/history.jsonl" download="pxs-speed-results.jsonl">↓
+                    JSONL</a></div>
+        </header>
+        <div class="source-switch" role="group" aria-label="Dashboard view"><button id="sourceIperf" type="button" aria-pressed="true">Speedtest</button><button id="sourceBuffer" type="button" aria-pressed="false">Bufferbloat</button></div>
+<section id="bufferPanel" hidden aria-label="Bufferbloat analytics"><iframe id="bufferFrame" title="Historical bufferbloat analytics" loading="lazy" src="about:blank" style="display:block;width:100%;height:1600px;border:0"></iframe></section>
+<div id="iperfPanel">
+<section class="intro">
+            <div>
+                <h2>Connection performance</h2>
+                <p>Historical iperf3 throughput, latency, and QoSmate measurements.</p>
+            </div>
+            <div id="updated" class="last">Awaiting results</div>
+        </section>
+        <section class="controls" aria-label="Filters"><label class="control">Time range <select id="range">
+                    <option value="86400">Past 24 hours</option>
+                    <option value="604800" selected>Past 7 days</option>
+                    <option value="2592000">Past 30 days</option>
+                    <option value="0">All history</option>
+                    <option value="custom">Custom dates</option>
+                </select></label><label class="control" id="customStartWrap" hidden>Start date <input id="customStart" type="date"></label><label class="control" id="customEndWrap" hidden>End date <input id="customEnd" type="date"></label><label class="control">QoSmate <select id="qos">
+                    <option value="all">All states</option>
+                    <option value="on">Running</option>
+                    <option value="off">Stopped</option>
+                    <option value="unknown">Unknown</option>
+                </select></label><label class="control">Autorate <select id="autorate"><option value="all">All states</option><option value="on">ON</option><option value="off">OFF</option><option value="unknown">Unknown</option></select></label><label class="control">Phase <select id="phase">
+                    <option value="all">All phases</option>
+                    <option value="concurrent">Concurrent</option>
+                    <option value="download">Download</option>
+                    <option value="upload">Upload</option>
+                    <option value="idle">Includes idle</option>
+                </select></label><label class="control">Latency target <select id="target">
+                    <option value="p1">Primary</option>
+                    <option value="p2">Secondary</option>
+                    <option value="p3">Tertiary</option>
+                </select></label></section>
+        <section class="stats" aria-label="Latest measurements">
+            <div class="stat" style="--tone:var(--cyan)">
+                <div class="label">Download</div>
+                <div class="val" id="kdl">—</div>
+                <div class="sub" id="sdl">Latest loaded test</div>
+            </div>
+            <div class="stat" style="--tone:var(--green)">
+                <div class="label">Upload</div>
+                <div class="val" id="kul">—</div>
+                <div class="sub" id="sul">Latest loaded test</div>
+            </div>
+            <div class="stat" style="--tone:var(--purple)">
+                <div class="label">Median RTT</div>
+                <div class="val" id="kmed">—</div>
+                <div class="sub" id="smed">Selected ping target · loaded</div>
+            </div>
+            <div class="stat" style="--tone:var(--amber)">
+                <div class="label">P90 RTT</div>
+                <div class="val" id="kp90">—</div>
+                <div class="sub" id="sp90">Selected ping target · loaded</div>
+            </div>
+        </section>
+        <section class="panel" style="margin-top:16px" aria-label="Latest test configuration">
+            <div class="panelhead">
+                <div>
+                    <h3>Latest test details</h3>
+                    <p class="details" id="testmeta-time">Most recent matching measurement</p>
+                </div>
+            </div>
+            <div class="testmeta">
+                <div class="metacell">
+                    <div class="label">Primary ping target</div>
+                    <div class="value" id="meta-primary">—</div>
+                </div>
+                <div class="metacell">
+                    <div class="label">Secondary ping target</div>
+                    <div class="value" id="meta-secondary">—</div>
+                </div>
+                <div class="metacell">
+                    <div class="label">Tertiary ping target</div>
+                    <div class="value" id="meta-tertiary">—</div>
+                </div>
+                <div class="metacell">
+                    <div class="label">Phase duration</div>
+                    <div class="value" id="meta-duration">—</div>
+                </div>
+                <div class="metacell">
+                    <div class="label">QoSmate / Phase</div>
+                    <div class="value" id="meta-mode">—</div>
+                </div>
+            </div>
+        </section>
+        <section class="panel" style="margin-top:16px" aria-label="Autorate comparison">
+            <div class="panelhead"><div><h3>Autorate · ON / OFF comparison</h3>
+            <p class="details">Mean of recorded loaded-phase metrics for the selected time, QoSmate state, phase and ping target. Both states are shown regardless of the Autorate filter. Historical records without state are Unknown; these are observational averages, not matched A/B tests.</p></div></div>
+            <div class="tablewrap"><table><thead><tr><th>Autorate</th><th>Phases</th><th>Mean median (ms)</th><th>Mean P90 (ms)</th><th>Mean DL (Mbps)</th><th>Mean UL (Mbps)</th></tr></thead><tbody id="autorateComparison"></tbody></table></div>
+        </section>
+        <section class="graphs">
+            <article class="panel">
+                <div class="panelhead history-head"><div><h3 id="speedChartTitle"></h3><p class="details" id="speedChartDescription"></p></div><label class="history-picker">Chart <select id="speedChartMode" aria-label="Left history chart"><option value="throughput" selected>Throughput</option><option value="download">Download</option><option value="upload">Upload</option><option value="latency">Median / P90 RTT</option><option value="range">Min / mean / peak RTT</option><option value="change">RTT change</option><option value="loss">Packet loss</option></select></label><label class="history-picker">Period <select id="speedChartRange" aria-label="Left chart time range"><option value="global" selected>Dashboard range</option><option value="1">Past 1 day</option><option value="3">Past 3 days</option><option value="5">Past 5 days</option><option value="7">Past 7 days</option><option value="30">Past 1 month (30 days)</option></select></label></div><div class="legend history-legend" id="speedChartLegend"></div><svg id="speedChart" class="chart" viewBox="0 0 760 310" role="img"
+                    aria-label="Historical speed chart"></svg>
+            </article>
+            <article class="panel">
+                <div class="panelhead history-head"><div><h3 id="latencyChartTitle"></h3><p class="details" id="latencyChartDescription"></p></div><label class="history-picker">Chart <select id="latencyChartMode" aria-label="Right history chart"><option value="throughput">Throughput</option><option value="download">Download</option><option value="upload">Upload</option><option value="latency" selected>Median / P90 RTT</option><option value="range">Min / mean / peak RTT</option><option value="change">RTT change</option><option value="loss">Packet loss</option></select></label><label class="history-picker">Period <select id="latencyChartRange" aria-label="Right chart time range"><option value="global" selected>Dashboard range</option><option value="1">Past 1 day</option><option value="3">Past 3 days</option><option value="5">Past 5 days</option><option value="7">Past 7 days</option><option value="30">Past 1 month (30 days)</option></select></label></div><div class="legend history-legend" id="latencyChartLegend"></div><svg id="latencyChart" class="chart" viewBox="0 0 760 310" role="img"
+                    aria-label="Historical loaded-latency chart"></svg>
+            </article>
+        </section>
+        <section class="panel allrecords">
+            <div class="panelhead">
+                <div>
+                    <h3>Measurement log</h3>
+                    <p class="details">Filterable test history. Each test is listed once, with idle and loaded phases combined. Open a row for its full test report.</p>
+                </div><span class="status" id="count">0 measurements</span>
+            </div>
+            <div class="tablewrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th data-sort="0" tabindex="0" role="button" aria-sort="none" title="Sort by Time">Time</th>
+                            <th data-sort="1" tabindex="0" role="button" aria-sort="none" title="Sort by QoSmate">QoSmate</th>
+                             <th data-sort="2" tabindex="0" role="button" aria-sort="none" title="Sort by Autorate">Autorate</th>
+                            <th data-sort="3" tabindex="0" role="button" aria-sort="none" title="Sort by Mode">Mode</th>
+                            <th data-sort="4" tabindex="0" role="button" aria-sort="none" title="Sort by Test phases">Test phases</th>
+                            <th data-sort="5" tabindex="0" role="button" aria-sort="none" title="Sort by Primary ping">Primary ping</th>
+                            <th data-sort="6" tabindex="0" role="button" aria-sort="none" title="Sort by Secondary ping">Secondary ping</th>
+                            <th data-sort="7" tabindex="0" role="button" aria-sort="none" title="Sort by Tertiary ping">Tertiary ping</th>
+                            <th data-sort="8" tabindex="0" role="button" aria-sort="none" title="Sort by Duration">Duration</th>
+                            <th data-sort="9" tabindex="0" role="button" aria-sort="none" title="Sort by Down">Down</th>
+                            <th data-sort="10" tabindex="0" role="button" aria-sort="none" title="Sort by Up">Up</th>
+                            <th data-sort="11" tabindex="0" role="button" aria-sort="none" title="Sort by Median">Median</th>
+                            <th data-sort="12" tabindex="0" role="button" aria-sort="none" title="Sort by P90">P90</th>
+                            <th data-sort="13" tabindex="0" role="button" aria-sort="none" title="Sort by Peak">Peak</th>
+                            <th data-sort="14" tabindex="0" role="button" aria-sort="none" title="Sort by Loss">Loss</th>
+                            <th data-sort="15" tabindex="0" role="button" aria-sort="none" title="Sort by RTT change">RTT change</th>
+                            <th data-sort="16" tabindex="0" role="button" aria-sort="none" title="Sort by Status">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rows">
+                        <tr>
+                            <td colspan="17" class="empty">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination" aria-label="Measurement log pagination">
+                <label class="control" for="pageSize">Results per page
+                    <select id="pageSize">
+                        <option value="30" selected>30</option>
+                        <option value="60">60</option>
+                        <option value="100">100</option>
+                    </select>
+                </label>
+                <span class="pagination-status" id="pageStatus" aria-live="polite">Page 1 of 1</span>
+                <div class="pagination-actions">
+                    <button class="button" id="prevPage" type="button" disabled>&larr; Previous</button>
+                    <button class="button" id="nextPage" type="button" disabled>Next &rarr;</button>
+                </div>
+            </div>
+        </section>
+        <div class="notice"><span style="color:var(--cyan)">ⓘ</span>
+            <div>RTT change measures the average absolute difference between consecutive ICMP reply times—not one-way
+                packet-delay variation. Packet loss is per test phase. Tests with different durations, connection
+                counts, or network conditions are not directly controlled comparisons. Results are served from your
+                router's web directory; restrict access if the router's web server is reachable from the internet.</div>
+        </div>
+        <footer class="footer"><span><b>pXs-Net</b> · Built for low-latency networking</span><span>No cloud · No
+                tracking · Local data only</span></footer>
+    </div>
+    <style>
+      .source-switch{display:flex;gap:6px;justify-content:center;margin:14px 0 22px}
+      .source-switch button{min-width:150px;padding:11px 20px;border:1px solid var(--edge);border-radius:10px;background:var(--pane);color:var(--fg);font-weight:700;cursor:pointer}
+      .source-switch button[aria-pressed="true"]{border-color:var(--cyan);color:var(--cyan);background:#152943}
+      @media(max-width:650px){.source-switch button{min-width:0;flex:1}}
+    </style>
+    <script src="./results-data.js"></script>
+    <script>
+      (function(){
+        function initSwitcher(){
+ const views=[['iperf3','sourceIperf','iperfPanel'],['bufferbloat','sourceBuffer','bufferPanel','bufferFrame','./bufferbloat.html?embed=1','pxs-buffer-height']];
+ function toggle(which){
+   for(const [name,button,panel,frame,url] of views){
+     const active=name===which;
+     document.getElementById(panel).hidden=!active;
+     document.getElementById(button).setAttribute('aria-pressed',String(active));
+     if(active&&frame){const f=document.getElementById(frame);if(f.getAttribute('src')==='about:blank')f.src=url;}
+   }
+ }
+ for(const [name,button] of views)document.getElementById(button).addEventListener('click',()=>toggle(name));
+ window.addEventListener('message',e=>{
+   for(const [, , ,frame, ,type] of views){
+     if(!frame)continue;
+     const f=document.getElementById(frame),height=Number(e.data?.height);
+     if(e.origin===location.origin&&e.source===f.contentWindow&&e.data?.type===type&&Number.isFinite(height)&&height>100&&height<20000)f.style.height=Math.ceil(height+30)+'px';
+   }
+ });
+ const source=new URLSearchParams(location.search).get('source');
+ toggle(views.some(v=>v[0]===source)?source:'iperf3');
+}
+document.addEventListener('DOMContentLoaded',initSwitcher);
+      })();
+    </script>
+    <script>
+        (() => {
+            'use strict';
+            const PATH = './data/history.csv'; const $ = id => document.getElementById(id); let records = []; let currentPage = 1; let sortColumn=0,sortDirection=-1;
+            const colors = { cyan: '#42d4f4', green: '#55e4ab', purple: '#bb9eff', amber: '#ffc17a' };
+            const num = (row, key) => row[key] === '' || row[key] === undefined ? NaN : Number(row[key]);
+            const fmt = (v, d = 1) => Number.isFinite(v) ? v.toFixed(d) : '—';
+            const dt = epoch => Number.isFinite(epoch) ? new Date(epoch * 1000).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'Unknown';
+            const escLabel = s => String(s || 'unknown');
+            const backendLabel = () => 'iperf3';
+            const autorateLabel = row => PxsResults.label(row?.autorate_state);
+            function filtered(ignoreAutorate = false) {
+                const now=Date.now()/1000, selection=$('range').value, windowSeconds=Number(selection), qos=$('qos').value, autorate = $('autorate').value;
+                const custom=selection==='custom';
+                // Local calendar boundaries: include the entire end date.
+                const start=$('customStart').value ? new Date($('customStart').value+'T00:00:00').getTime()/1000 : -Infinity;
+                const end=$('customEnd').value ? new Date($('customEnd').value+'T23:59:59.999').getTime()/1000 : Infinity;
+                return records.filter(r=>{
+                    const epoch=num(r,'epoch');
+                    return (custom ? epoch>=start && epoch<=end : (!windowSeconds || epoch>=now-windowSeconds))
+                        && (qos==='all'||r.qos_state===qos) && (ignoreAutorate || autorate === 'all' || r.autorate_state === autorate);
+                });
+            }
+            function groupedRuns(rows) {
+                const map=new Map();
+                for(const r of rows){const id=r.run_id||('legacy-'+r.__row);if(!map.has(id))map.set(id,[]);map.get(id).push(r);}
+                return [...map.values()].map(phases=>{
+                    phases.sort((a,b)=>num(a,'epoch')-num(b,'epoch'));
+                    const loaded=phases.filter(r=>r.phase!=='idle'&&r.status==='ok');
+                    const main=loaded.at(-1)||phases.at(-1);
+                    const idle=phases.some(r=>r.phase==='idle');
+                    const mode=phases.some(r=>r.phase==='concurrent')?'Concurrent':
+                      phases.some(r=>r.phase==='download'||r.phase==='upload')?'Sequential':'Idle only';
+                    return {phases,main,idle,mode,epoch:Math.max(...phases.map(r=>num(r,'epoch'))),
+                        seconds:phases.reduce((total,r)=>total+(num(r,'seconds')||0),0)};
+                }).sort((a,b)=>b.epoch-a.epoch);
+            }
+            function latest(rows, field) { return rows.find(r => Number.isFinite(num(r, field))); }
+            function setKpi(id, sub, r, field, units, description) { $(id).innerHTML = ''; if (!r) { $(id).textContent = '—'; $(sub).textContent = description + ' · no data'; return; } const n = fmt(num(r, field), field.includes('mbps') ? 2 : 1); $(id).append(document.createTextNode(n + ' ')); const s = document.createElement('span'); s.textContent = units; $(id).append(s); $(sub).textContent = dt(num(r, 'epoch')) + ' · ' + (r.qos_state || 'unknown').toUpperCase() + ' · ' + r.phase + ' · ' + backendLabel(r) + ' · Autorate ' + autorateLabel(r); }
+            function el(tag, attrs, text) { const node = document.createElementNS('http://www.w3.org/2000/svg', tag); Object.entries(attrs || {}).forEach(([k, v]) => node.setAttribute(k, v)); if (text !== undefined) node.textContent = text; return node; }
+            function plot(id, rows, series, unit) {
+ const svg=$(id);svg.replaceChildren();
+ const W=760,H=310,L=60,R=18,T=20,B=48,px=W-L-R,py=H-T-B;
+ const data=rows.filter(r=>Number.isFinite(num(r,'epoch'))).slice().sort((a,b)=>num(a,'epoch')-num(b,'epoch'));
+ const values=data.flatMap(r=>series.map(s=>num(r,s.key)).filter(Number.isFinite));
+ if(!values.length){svg.append(el('text',{x:W/2,y:H/2,'text-anchor':'middle'},'No measurements for selected filters'));return;}
+ let max=0;for(const v of values)max=Math.max(max,v);
+ const hi=max===0?1:max*1.08, minX=num(data[0],'epoch'),maxX=num(data[data.length-1],'epoch');
+ const x=t=>minX===maxX?L+px/2:L+(t-minX)/(maxX-minX)*px,y=v=>T+py-v/hi*py;
+ for(let i=0;i<=4;i++){const v=hi*i/4,yy=y(v);svg.append(el('line',{x1:L,x2:W-R,y1:yy,y2:yy,class:'gridline'}),el('text',{x:L-9,y:yy+4,'text-anchor':'end'},String(Number(v.toPrecision(3)))));}
+ svg.append(el('text',{x:L,y:11},unit));
+ const ticks=minX===maxX?[minX]:Array.from({length:5},(_,i)=>minX+(maxX-minX)*i/4);
+ ticks.forEach((v,i)=>{const xx=x(v),d=new Date(v*1000),anchor=ticks.length===1?'middle':i===0?'start':i===ticks.length-1?'end':'middle';svg.append(el('text',{x:xx,y:H-24,'text-anchor':anchor},d.toLocaleDateString(undefined,{month:'short',day:'numeric'})),el('text',{x:xx,y:H-9,'text-anchor':anchor},d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})));});
+ for(const ser of series){
+   let segment=[];
+   const draw=()=>{if(segment.length===1){const [cx,cy]=segment[0].split(',');svg.append(el('circle',{cx,cy,r:3,fill:ser.color}));}else if(segment.length>1)svg.append(el('polyline',{points:segment.join(' '),stroke:ser.color,class:'line'}));segment=[];};
+   for(const r of data){const v=num(r,ser.key);if(!Number.isFinite(v)){draw();continue;}segment.push(x(num(r,'epoch')).toFixed(2)+','+y(v).toFixed(2));}draw();
+   if(data.length<=150)for(const r of data){const v=num(r,ser.key);if(!Number.isFinite(v))continue;const dot=el('circle',{cx:x(num(r,'epoch')),cy:y(v),r:2.5,fill:ser.color,class:'point'});dot.append(el('title',{},dt(num(r,'epoch'))+' | '+ser.label+': '+fmt(v,2)+' '+unit));svg.append(dot);}
+ }
+}
+function renderHistory(id,rows,target){
+ const metric=(key,color,label)=>({key,color,label}), ping=(key,color,label)=>metric(target+'_'+key,color,label);
+ const dl=metric('download_mbps',colors.cyan,'Download'),ul=metric('upload_mbps',colors.green,'Upload');
+ const views={
+ throughput:['Throughput history','Mbps',[dl,ul]],
+ download:['Download history','Mbps',[dl]],
+ upload:['Upload history','Mbps',[ul]],
+ latency:['Loaded latency history','ms',[ping('median_ms',colors.purple,'Median'),ping('p90_ms',colors.amber,'P90')]],
+ range:['Loaded RTT range','ms',[ping('min_ms',colors.green,'Minimum'),ping('avg_ms',colors.cyan,'Mean'),ping('max_ms',colors.amber,'Peak')]],
+ change:['Consecutive RTT change','ms',[ping('rtt_change_ms',colors.cyan,'Mean absolute change')]],
+ loss:['Packet loss history','%',[ping('loss_pct',colors.amber,'Packet loss')]]
+ };
+ const [title,unit,series]=views[$(id+'Mode').value]||views.throughput;
+ const period=$(id+'Range').value;
+ if(period!=='global'){
+   const now=Date.now()/1000,cutoff=now-Number(period)*86400;
+   rows=records.filter(r=>{const epoch=num(r,'epoch');return Number.isFinite(epoch)&&epoch>=cutoff&&epoch<=now&&r.status==='ok'&&r.phase!=='idle'&&($('phase').value==='all'||r.phase===$('phase').value)&&($('qos').value==='all'||r.qos_state===$('qos').value)&&($('autorate').value==='all'||r.autorate_state===$('autorate').value);});
+ }
+ $(id+'Title').textContent=title;$(id+'Description').textContent=unit+' · '+(period==='global'?'Dashboard range':(period==='30'?'Past 1 month (30 days)':'Past '+period+' day'+(period==='1'?'':'s')))+' · '+rows.length+' loaded phases';
+ const legend=$(id+'Legend');legend.replaceChildren();
+ for(const ser of series){const span=document.createElement('span'),dot=document.createElement('i');dot.style.background=ser.color;span.append(dot,document.createTextNode(ser.label));legend.append(span);}
+ $(id).setAttribute('aria-label',title+' ('+unit+')');plot(id,rows,series,unit);
+}
+function td(row, text, className) { const c = document.createElement('td'); c.textContent = String(text); if (className) c.className = className; row.append(c); return c; }
+
+            function sortResults(a,b,col,dir){const fields=["epoch","qos_state","autorate_state","qos_mode","phase","primary_host","secondary_host","tertiary_host","seconds","download_mbps","upload_mbps","TARGET_median_ms","TARGET_p90_ms","TARGET_max_ms","TARGET_loss_pct","TARGET_rtt_change_ms","status"];let key=fields[col];if(key.startsWith('TARGET_'))key=$('target').value+key.slice(6);const av=a[key],bv=b[key],an=Number(av),bn=Number(bv);let cmp;if(av!==''&&bv!==''&&av!=null&&bv!=null&&Number.isFinite(an)&&Number.isFinite(bn))cmp=an-bn;else cmp=String(av??'').localeCompare(String(bv??''),undefined,{numeric:true,sensitivity:'base'});return dir*cmp||(Number(b.epoch)-Number(a.epoch))}
+function metricTone(value,good,warning){const n=Number(value);return !Number.isFinite(n)?'':n<=good?'metric-good':n<=warning?'metric-warn':'metric-bad'}
+function render() {
+                PxsResults.renderComparison($('autorateComparison'), filtered(true).filter(r => $('phase').value === 'all' || r.phase === $('phase').value), $('target').value);
+                const target=$('target').value, phase=$('phase').value;
+                const runs=groupedRuns(filtered()).filter(run=>phase==='all'||run.phases.some(r=>r.phase===phase));
+                const rows=runs.flatMap(run=>run.phases).sort((a,b)=>num(b,'epoch')-num(a,'epoch'));
+                const tableRuns=[...runs].sort((a,b)=>sortResults(a.main,b.main,sortColumn,sortDirection));
+                const current=runs[0]?.main;
+                $('meta-primary').textContent=current?.primary_host||'—';
+                $('meta-secondary').textContent=current?.secondary_host||'—'; $('meta-tertiary').textContent=current?.tertiary_host||'—';
+                $('meta-duration').textContent=current?num(current,'seconds')+' seconds per phase':'—';
+                $('meta-mode').textContent=runs.length?runs[0].mode+' / '+(current.qos_mode||'—')+' / '+backendLabel(current) + ' / Autorate ' + autorateLabel(current):'—';
+                $('testmeta-time').textContent=current?'Most recent matching test · '+dt(runs[0].epoch):'No tests match';
+                const loaded=rows.filter(r=>r.phase!=='idle'&&r.status==='ok');
+                setKpi('kdl','sdl',latest(loaded,'download_mbps'),'download_mbps','Mbps','Latest download');
+                setKpi('kul','sul',latest(loaded,'upload_mbps'),'upload_mbps','Mbps','Latest upload');
+                setKpi('kmed','smed',latest(loaded,target+'_median_ms'),target+'_median_ms','ms','Loaded median');
+                setKpi('kp90','sp90',latest(loaded,target+'_p90_ms'),target+'_p90_ms','ms','Loaded P90');
+                $('count').textContent=runs.length.toLocaleString()+' tests · '+rows.length.toLocaleString()+' phases';
+                const forward=[...loaded].reverse();
+                renderHistory('speedChart',forward,target);
+                renderHistory('latencyChart',forward,target);
+                const size=Number($('pageSize').value), pages=Math.max(1,Math.ceil(runs.length/size));
+                currentPage=Math.min(Math.max(1,currentPage),pages);
+                const from=(currentPage-1)*size,to=Math.min(from+size,runs.length);
+                $('pageStatus').textContent=runs.length?(from+1)+'–'+to+' of '+runs.length+' · Page '+currentPage+' of '+pages:'0 tests · Page 1 of 1';
+                $('prevPage').disabled=currentPage===1;$('nextPage').disabled=currentPage===pages;
+                const body=$('rows');body.replaceChildren();
+                if(!runs.length){const tr=document.createElement('tr');td(tr,'No tests match your filters.','empty').colSpan=17;body.append(tr);return;}
+                for(const group of tableRuns.slice(from,to)){
+                    const r=group.main, url='./detail.html?'+new URLSearchParams({run:r.run_id||'',epoch:r.epoch,phase:r.phase||'',row:String(r.__row)});
+                    const tr=document.createElement('tr');tr.className='result-row';tr.title='Open full test report';
+                    tr.addEventListener('click',e=>{if(!e.target.closest('a'))window.location.assign(url);});
+                    const first=td(tr,'');const link=document.createElement('a');
+                    link.className='result-link';link.href=url;
+                    link.textContent=dt(group.epoch);first.append(link);
+                    PxsResults.stateBadge(td(tr,''),r.qos_state); PxsResults.stateBadge(td(tr,''),r.autorate_state);
+                    td(tr,r.qos_mode||'—','muted');
+                    td(tr,group.mode+(group.idle&&group.mode!=='Idle only'?' + Idle':''),'number');
+                    td(tr,r.primary_host||'—');td(tr,r.secondary_host||'—');td(tr,r.tertiary_host||'—');td(tr,group.seconds+'s total','number');
+                    const download=group.phases.find(x=>Number.isFinite(num(x,'download_mbps')));
+                    const upload=group.phases.find(x=>Number.isFinite(num(x,'upload_mbps')));
+                    td(tr,download?fmt(num(download,'download_mbps'),2)+' Mbps':'—','number metric-down');
+                    td(tr,upload?fmt(num(upload,'upload_mbps'),2)+' Mbps':'—','number metric-up');
+                    td(tr,fmt(num(r,target+'_median_ms'),1)+' ms','number '+metricTone(num(r,target+'_median_ms'),20,40));td(tr,fmt(num(r,target+'_p90_ms'),1)+' ms','number '+metricTone(num(r,target+'_p90_ms'),20,50));
+                    td(tr,fmt(num(r,target+'_max_ms'),1)+' ms','number '+metricTone(num(r,target+'_max_ms'),40,100));
+                    const loss=num(r,target+'_loss_pct');
+                    td(tr,Number.isFinite(loss)?fmt(loss,2)+'%':'—','number '+(Number.isFinite(loss)&&loss>0?'bad':'good'));
+                    td(tr,fmt(num(r,target+'_rtt_change_ms'),2)+' ms','number '+metricTone(num(r,target+'_rtt_change_ms'),5,15));
+                    const ok=group.phases.every(x=>x.status==='ok');td(tr,ok?'ok':'partial',ok?'good':'warning');
+                    body.append(tr);
+                }
+            }
+            function labelTargets() {
+                PxsResults.targetSlots(records).forEach(({label},i)=>{
+                    const option=$('target').options[i];
+                    const title=['Primary','Secondary','Tertiary'][i]+' · '+label;
+                    if(option.textContent!==title)option.textContent=title;
+                });
+            }
+            async function load() {
+                try {
+                    records = await PxsResults.load();
+                    labelTargets();
+                    $('health').classList.remove('failed');
+                    $('healthText').textContent = records.length.toLocaleString() + ' iperf3 phases loaded';
+                    $('updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
+                    render();
+                } catch(e) {
+                    records = [];
+                    labelTargets();
+                    $('health').classList.add('failed');
+                    $('healthText').textContent = 'No readable iperf3 result history';
+                    $('updated').textContent = 'Run a test to create measurement history';
+                    render();
+                    console.info('Speed result history:', e.message);
+                }
+            }
+            const localTimeFormatter = new Intl.DateTimeFormat(undefined, {
+                weekday: 'short', year: 'numeric', month: 'short', day: 'numeric',
+                hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'short'
+            });
+            function updateLocalTime() {
+                const now = new Date();
+                $('localTime').dateTime = now.toISOString();
+                $('localTime').textContent = localTimeFormatter.format(now);
+            }
+            updateLocalTime();
+            setInterval(updateLocalTime, 1000);
+            for (const name of ['range', 'qos', 'autorate', 'phase', 'pageSize', 'customStart', 'customEnd']) $(name).addEventListener('change', () => {
+                const custom=$('range').value==='custom';
+                $('customStartWrap').hidden=!custom;
+                $('customEndWrap').hidden=!custom;
+                currentPage=1;
+                render();
+            });
+            $('target').addEventListener('change', render);
+$('speedChartMode').addEventListener('change',render);$('latencyChartMode').addEventListener('change',render);$('speedChartRange').addEventListener('change',render);$('latencyChartRange').addEventListener('change',render);
+            $('prevPage').addEventListener('click', () => { if (currentPage > 1) { currentPage--; render(); } });
+            $('nextPage').addEventListener('click', () => { currentPage++; render(); });
+            document.querySelectorAll('table thead th[data-sort]').forEach(th=>{const activate=()=>{const n=Number(th.dataset.sort);sortDirection=sortColumn===n?-sortDirection:(n===0?-1:1);sortColumn=n;currentPage=1;document.querySelectorAll('table thead th[data-sort]').forEach(h=>h.setAttribute('aria-sort',Number(h.dataset.sort)===n?(sortDirection===1?'ascending':'descending'):'none'));render()};th.addEventListener('click',activate);th.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate()}})});
+            $('refresh').addEventListener('click', load); load(); setInterval(load, 60000);
+        })();
+    </script>
+</div>
+</body>
+
+</html>
